@@ -171,6 +171,12 @@ export default function Dashboard() {
     e.preventDefault();
     setStatusMessage('');
     setErrorMessage('');
+
+    if (role !== 'LANDLORD') {
+      setErrorMessage('Access denied: only landlords can create split rent, deposit, or utility bills.');
+      return;
+    }
+
     const submittedTitle = expenseTitle.trim();
     const numericAmount = Number(totalAmount);
     const numericSplitCount = Number(splitCount);
@@ -468,68 +474,70 @@ export default function Dashboard() {
         {/* VIEW 2: SPLIT RENT */}
         {activeTab === 'SPLIT_RENT' && (
           <>
-            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4">
-              <h2 className="text-lg font-bold text-slate-800">
-                Split Rent, Security Deposit or Utility Bill
-              </h2>
+            {role === 'LANDLORD' && (
+              <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4">
+                <h2 className="text-lg font-bold text-slate-800">
+                  Split Rent, Security Deposit or Utility Bill
+                </h2>
 
-              <form onSubmit={handleAddExpense} className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                <select
-                  aria-label="Title"
-                  className="border p-2.5 rounded-lg text-sm bg-white"
-                  value={expenseTitle}
-                  onChange={(e) => setExpenseTitle(e.target.value)}
-                  required
-                >
-                  <option value="" disabled>
-                    Title (Jan – Dec)
-                  </option>
-                  {MONTHS.map((month) => (
-                    <option key={month} value={month}>
-                      {month}
+                <form onSubmit={handleAddExpense} className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                  <select
+                    aria-label="Title"
+                    className="border p-2.5 rounded-lg text-sm bg-white"
+                    value={expenseTitle}
+                    onChange={(e) => setExpenseTitle(e.target.value)}
+                    required
+                  >
+                    <option value="" disabled>
+                      Title (Jan – Dec)
                     </option>
-                  ))}
-                </select>
-                <select
-                  className="border p-2.5 rounded-lg text-sm bg-white"
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                >
-                  <option value="RENT">Monthly Rent</option>
-                  <option value="DEPOSIT">Security Deposit</option>
-                  <option value="UTILITY">EB / Wi-Fi / Water</option>
-                </select>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  placeholder="Total Amount (₹)"
-                  aria-label="Total Amount (₹)"
-                  className="border p-2.5 rounded-lg text-sm"
-                  value={totalAmount}
-                  onChange={(e) => setTotalAmount(e.target.value.replace(/[^0-9.]/g, ''))}
-                  required
-                />
-                <div className="flex gap-2">
+                    {MONTHS.map((month) => (
+                      <option key={month} value={month}>
+                        {month}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    className="border p-2.5 rounded-lg text-sm bg-white"
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                  >
+                    <option value="RENT">Monthly Rent</option>
+                    <option value="DEPOSIT">Security Deposit</option>
+                    <option value="UTILITY">EB / Wi-Fi / Water</option>
+                  </select>
                   <input
-                    type="number"
-                    min="1"
-                    max="4"
-                    placeholder="Flatmates"
-                    aria-label="Flatmates"
-                    className="border p-2.5 rounded-lg text-sm w-24"
-                    value={splitCount}
-                    onChange={(e) => setSplitCount(e.target.value)}
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="Total Amount (₹)"
+                    aria-label="Total Amount (₹)"
+                    className="border p-2.5 rounded-lg text-sm"
+                    value={totalAmount}
+                    onChange={(e) => setTotalAmount(e.target.value.replace(/[^0-9.]/g, ''))}
                     required
                   />
-                  <button
-                    type="submit"
-                    className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-semibold flex-1"
-                  >
-                    Split
-                  </button>
-                </div>
-              </form>
-            </div>
+                  <div className="flex gap-2">
+                    <input
+                      type="number"
+                      min="1"
+                      max="4"
+                      placeholder="Flatmates"
+                      aria-label="Flatmates"
+                      className="border p-2.5 rounded-lg text-sm w-24"
+                      value={splitCount}
+                      onChange={(e) => setSplitCount(e.target.value)}
+                      required
+                    />
+                    <button
+                      type="submit"
+                      className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-semibold flex-1"
+                    >
+                      Split
+                    </button>
+                  </div>
+                </form>
+              </div>
+            )}
 
             <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4">
               <h2 className="text-lg font-bold text-slate-800">Shared Expense Ledger</h2>
