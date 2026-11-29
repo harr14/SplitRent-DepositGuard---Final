@@ -21,6 +21,39 @@ const MONTHS = [
   'December',
 ];
 
+const PROPERTY_IDS = [
+  '2BHK-01',
+  '2BHK-02',
+  '2BHK-03',
+  '2BHK-04',
+  '3BHK-01',
+  '3BHK-02',
+  '3BHK-03',
+  '3BHK-04',
+  '4BHK-01',
+  '4BHK-02',
+  '4BHK-03',
+  '4BHK-04',
+];
+
+const ROOMS = [
+  'Living Room',
+  'Kitchen',
+  'Bathroom',
+  'Hall',
+];
+
+function isValidOptionalPhotoUrl(value) {
+  const trimmed = value.trim();
+  if (!trimmed) return true;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 export default function Dashboard() {
   const { user, userProfile } = useAuth();
   const [activeTab, setActiveTab] = useState('DEPOSIT_GUARD');
@@ -28,7 +61,7 @@ export default function Dashboard() {
   const [expenses, setExpenses] = useState([]);
 
   // Shared Property ID
-  const [propertyId, setPropertyId] = useState('CHENNAI-2BHK-01');
+  const [propertyId, setPropertyId] = useState('2BHK-01');
 
   // DepositGuard state
   const [inspectionType, setInspectionType] = useState('MOVE_IN');
@@ -76,10 +109,24 @@ export default function Dashboard() {
 
   const handleAddItem = (e) => {
     e.preventDefault();
-    if (!room.trim() || !note.trim()) return;
+    setErrorMessage('');
+    if (!room.trim() || !note.trim()) {
+      setErrorMessage('Please enter a condition note before adding an item.');
+      return;
+    }
+    if (!isValidOptionalPhotoUrl(imageUrl)) {
+      setErrorMessage(
+        'Please enter a valid http:// or https:// photo URL, or leave Optional photo URL blank.'
+      );
+      return;
+    }
     setItems((prev) => [
       ...prev,
-      { room: room.trim(), note: note.trim(), imageUrl: imageUrl.trim() || null },
+      {
+        room: room.trim(),
+        note: note.trim(),
+        imageUrl: imageUrl.trim() || null,
+      },
     ]);
     setNote('');
     setImageUrl('');
@@ -125,6 +172,10 @@ export default function Dashboard() {
     setStatusMessage('');
     setErrorMessage('');
     const submittedTitle = expenseTitle.trim();
+    if (!submittedTitle) {
+      setErrorMessage('Please select a month for the expense title.');
+      return;
+    }
     try {
       const token = await user.getIdToken();
       await axios.post(
@@ -195,7 +246,10 @@ export default function Dashboard() {
           </div>
         )}
         {errorMessage && (
-          <div className="p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm">
+          <div
+            role="alert"
+            className="p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm"
+          >
             {errorMessage}
           </div>
         )}
@@ -211,21 +265,34 @@ export default function Dashboard() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-medium text-slate-600 mb-1">
+                    <label
+                      htmlFor="property-id-select"
+                      className="block text-xs font-medium text-slate-600 mb-1"
+                    >
                       Property ID
                     </label>
-                    <input
-                      type="text"
-                      className="w-full border p-2.5 rounded-lg text-sm"
+                    <select
+                      id="property-id-select"
+                      className="w-full border p-2.5 rounded-lg text-sm bg-white"
                       value={propertyId}
                       onChange={(e) => setPropertyId(e.target.value)}
-                    />
+                    >
+                      {PROPERTY_IDS.map((id) => (
+                        <option key={id} value={id}>
+                          {id}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-slate-600 mb-1">
+                    <label
+                      htmlFor="inspection-type-select"
+                      className="block text-xs font-medium text-slate-600 mb-1"
+                    >
                       Inspection Type
                     </label>
                     <select
+                      id="inspection-type-select"
                       className="w-full border p-2.5 rounded-lg text-sm bg-white"
                       value={inspectionType}
                       onChange={(e) => setInspectionType(e.target.value)}
@@ -237,13 +304,18 @@ export default function Dashboard() {
                 </div>
 
                 <form onSubmit={handleAddItem} className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-                  <input
-                    type="text"
-                    placeholder="Room (e.g., Bedroom, Kitchen)"
-                    className="border p-2.5 rounded-lg text-sm"
+                  <select
+                    aria-label="Room"
+                    className="border p-2.5 rounded-lg text-sm bg-white"
                     value={room}
                     onChange={(e) => setRoom(e.target.value)}
-                  />
+                  >
+                    {ROOMS.map((roomName) => (
+                      <option key={roomName} value={roomName}>
+                        {roomName}
+                      </option>
+                    ))}
+                  </select>
                   <input
                     type="text"
                     placeholder="Condition note (e.g., Wall paint clean)"
@@ -255,6 +327,7 @@ export default function Dashboard() {
                     <input
                       type="text"
                       placeholder="Optional photo URL"
+                      aria-label="Optional photo URL"
                       className="border p-2.5 rounded-lg text-sm flex-1"
                       value={imageUrl}
                       onChange={(e) => setImageUrl(e.target.value)}
