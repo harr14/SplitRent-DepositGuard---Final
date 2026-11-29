@@ -172,10 +172,22 @@ export default function Dashboard() {
     setStatusMessage('');
     setErrorMessage('');
     const submittedTitle = expenseTitle.trim();
+    const numericAmount = Number(totalAmount);
+    const numericSplitCount = Number(splitCount);
+
     if (!submittedTitle) {
       setErrorMessage('Please select a month for the expense title.');
       return;
     }
+    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+      setErrorMessage('Please enter a valid positive total amount.');
+      return;
+    }
+    if (!Number.isInteger(numericSplitCount) || numericSplitCount < 1 || numericSplitCount >= 5) {
+      setErrorMessage('Flatmates must be less than 5 (enter 1 to 4).');
+      return;
+    }
+
     try {
       const token = await user.getIdToken();
       await axios.post(
@@ -184,13 +196,13 @@ export default function Dashboard() {
           propertyId: propertyId.trim(),
           title: submittedTitle,
           category,
-          totalAmount: Number(totalAmount),
-          splitCount: Number(splitCount),
+          totalAmount: numericAmount,
+          splitCount: numericSplitCount,
           paidBy: userProfile?.name || user?.email,
         },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      setStatusMessage(`Added "${submittedTitle}" split among ${splitCount} flatmates.`);
+      setStatusMessage(`Added "${submittedTitle}" split among ${numericSplitCount} flatmates.`);
       setExpenseTitle('');
       setTotalAmount('');
       await fetchData();
@@ -488,18 +500,22 @@ export default function Dashboard() {
                   <option value="UTILITY">EB / Wi-Fi / Water</option>
                 </select>
                 <input
-                  type="number"
+                  type="text"
+                  inputMode="numeric"
                   placeholder="Total Amount (₹)"
+                  aria-label="Total Amount (₹)"
                   className="border p-2.5 rounded-lg text-sm"
                   value={totalAmount}
-                  onChange={(e) => setTotalAmount(e.target.value)}
+                  onChange={(e) => setTotalAmount(e.target.value.replace(/[^0-9.]/g, ''))}
                   required
                 />
                 <div className="flex gap-2">
                   <input
                     type="number"
                     min="1"
+                    max="4"
                     placeholder="Flatmates"
+                    aria-label="Flatmates"
                     className="border p-2.5 rounded-lg text-sm w-24"
                     value={splitCount}
                     onChange={(e) => setSplitCount(e.target.value)}
