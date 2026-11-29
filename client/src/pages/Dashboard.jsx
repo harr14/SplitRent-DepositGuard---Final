@@ -6,6 +6,21 @@ import { db } from '../config/firebase';
 import Navbar from '../components/Navbar';
 import { formatDateTime } from '../utils/dateTime';
 
+const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
 export default function Dashboard() {
   const { user, userProfile } = useAuth();
   const [activeTab, setActiveTab] = useState('DEPOSIT_GUARD');
@@ -109,13 +124,14 @@ export default function Dashboard() {
     e.preventDefault();
     setStatusMessage('');
     setErrorMessage('');
+    const submittedTitle = expenseTitle.trim();
     try {
       const token = await user.getIdToken();
       await axios.post(
         `${import.meta.env.VITE_API_URL}/expenses/add`,
         {
           propertyId: propertyId.trim(),
-          title: expenseTitle.trim(),
+          title: submittedTitle,
           category,
           totalAmount: Number(totalAmount),
           splitCount: Number(splitCount),
@@ -123,7 +139,7 @@ export default function Dashboard() {
         },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      setStatusMessage(`Added "${expenseTitle}" split among ${splitCount} flatmates.`);
+      setStatusMessage(`Added "${submittedTitle}" split among ${splitCount} flatmates.`);
       setExpenseTitle('');
       setTotalAmount('');
       await fetchData();
@@ -373,14 +389,22 @@ export default function Dashboard() {
               </h2>
 
               <form onSubmit={handleAddExpense} className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                <input
-                  type="text"
-                  placeholder="Title (e.g., November Rent)"
-                  className="border p-2.5 rounded-lg text-sm"
+                <select
+                  aria-label="Title"
+                  className="border p-2.5 rounded-lg text-sm bg-white"
                   value={expenseTitle}
                   onChange={(e) => setExpenseTitle(e.target.value)}
                   required
-                />
+                >
+                  <option value="" disabled>
+                    Title (Jan – Dec)
+                  </option>
+                  {MONTHS.map((month) => (
+                    <option key={month} value={month}>
+                      {month}
+                    </option>
+                  ))}
+                </select>
                 <select
                   className="border p-2.5 rounded-lg text-sm bg-white"
                   value={category}
