@@ -168,6 +168,7 @@ export default function Dashboard() {
     }
   };
 
+  // Allows any integer less than 5 (1 to 4); flags 5 or more
   const handleSplitCountChange = (e) => {
     const rawValue = e.target.value;
 
@@ -182,7 +183,7 @@ export default function Dashboard() {
       return;
     }
 
-    if (parsed > 4) {
+    if (parsed >= 5) {
       setSplitCount(4);
       setFlatmateLimitError('Maximum 4 flatmates allowed');
     } else {
@@ -215,10 +216,10 @@ export default function Dashboard() {
       return;
     }
     if (!Number.isInteger(numericSplitCount) || numericSplitCount < 1) {
-      setErrorMessage('Please enter at least 1 flatmate (1 to 4).');
+      setErrorMessage('Flatmates must be at least 1 and less than 5.');
       return;
     }
-    if (numericSplitCount > 4) {
+    if (numericSplitCount >= 5) {
       setFlatmateLimitError('Maximum 4 flatmates allowed');
       setErrorMessage('Maximum 4 flatmates allowed');
       return;
